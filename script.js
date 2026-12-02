@@ -1,1323 +1,335 @@
-/* =========================================================
-   GOKAP TECHNOLOGIES
-   PREMIUM INTERACTIVE WEBSITE
-========================================================= */
+/* STEP 3: COMPARISON SLIDER IMPROVEMENT */
+/* STEP 3: COMPARISON SLIDER IMPROVEMENT */
+
+const improvementStyles = `
+
+.comparison-container {
+  touch-action: pan-y;
+}
+
+#comparisonSlider {
+  touch-action: pan-y;
+}
+
+.comparison-handle {
+  box-shadow: 0 0 0 5px rgba(241,189,80,.2);
+}
+
+/* DESIGN STUDIO TEXT CONTRAST */
+
+.studio-preview {
+  transition:
+    background .35s ease,
+    color .35s ease;
+}
+
+/* MOBILE NAVIGATION IMPROVEMENT */
+
+@media (max-width: 1000px) {
+  .main-nav.open {
+    display: flex;
+    max-height: calc(100dvh - 82px);
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 700px) {
+  .main-nav.open {
+    max-height: calc(100dvh - 72px);
+  }
+}
+`;
+
+const improvementStyleElement = document.createElement('style');
+improvementStyleElement.textContent = improvementStyles;
+document.head.appendChild(improvementStyleElement);
+
+document.head.appendChild(improvementStyleElement);
 
 
-/* =========================================================
-   01 — WAIT FOR PAGE
-========================================================= */
+/* GOKAP REAL AI WEBSITE PLANNER */
 
-document.addEventListener("DOMContentLoaded", () => {
+const generatePlanButton = document.getElementById("generatePlan");
 
-    initLoader();
+if (generatePlanButton) {
+  generatePlanButton.addEventListener("click", async () => {
+    const business = document.getElementById("plannerBusiness")?.value || "Business";
+    const goal = document.getElementById("plannerGoal")?.value || "leads";
+    const details = document.getElementById("plannerDetails")?.value || "";
+    const result = document.getElementById("plannerResult");
 
-    initCursor();
+    if (!result) return;
 
-    initMobileMenu();
+    result.hidden = false;
+    result.textContent = "AI is creating your website plan...";
 
-    initHeroAnimation();
+    try {
+      const response = await fetch("/api/ai-planner", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ business, goal, details })
+      });
 
-    initHeroMouseEffect();
+      const data = await response.json();
 
-    initScrollAnimations();
+      if (!response.ok) {
+        throw new Error(data.error || "AI request failed");
+      }
 
-    initProjectHover();
-
-    initServiceHover();
-
-    initTechnologyAnimation();
-
-    initSmoothLinks();
-
-});
-
-
-
-/* =========================================================
-   02 — PAGE LOADER
-========================================================= */
-
-function initLoader() {
-
-    const loader = document.querySelector(".page-loader");
-
-    const loaderLine =
-        document.querySelector(".loader-line span");
-
-
-    if (!loader) return;
-
-
-    /*
-        Loader progress
-    */
-
-    if (loaderLine) {
-
-        gsap.to(loaderLine, {
-
-            width: "100%",
-
-            duration: 1.6,
-
-            ease: "power2.inOut"
-
-        });
-
+      result.textContent = data.plan || "No plan generated.";
+    } catch (error) {
+      result.textContent = "AI Error: " + error.message;
     }
-
-
-    /*
-        Hide loader
-    */
-
-    gsap.to(loader, {
-
-        delay: 1.8,
-
-        yPercent: -100,
-
-        duration: 1.2,
-
-        ease: "power4.inOut",
-
-        onComplete: () => {
-
-            loader.style.display = "none";
-
-        }
-
-    });
-
+  });
 }
 
 
+/* GOKAP WEBSITE COST CALCULATOR */
 
-/* =========================================================
-   03 — CUSTOM CURSOR
-========================================================= */
+const calculateCostButton =
+  document.getElementById("calculateCost");
 
-function initCursor() {
+if (calculateCostButton) {
+  calculateCostButton.addEventListener("click", () => {
+    const type = document.getElementById("calcType").value;
+    const pages = Number(
+      document.getElementById("calcPages").value
+    );
 
-    /*
-        Don't use custom cursor on mobile.
-    */
+    const booking =
+      document.getElementById("calcBooking").checked;
 
-    if (window.innerWidth <= 700) return;
+    const payment =
+      document.getElementById("calcPayment").checked;
 
+    const seo =
+      document.getElementById("calcSEO").checked;
 
-    const cursor =
-        document.querySelector(".cursor");
+    const admin =
+      document.getElementById("calcAdmin").checked;
 
-    const follower =
-        document.querySelector(".cursor-follower");
+    const basePrices = {
+      business: 15000,
+      hotel: 25000,
+      ecommerce: 35000,
+      custom: 50000
+    };
 
+    let total = basePrices[type] || 15000;
 
-    if (!cursor || !follower) return;
+    total += Math.max(0, pages - 5) * 2000;
 
+    if (booking) total += 8000;
+    if (payment) total += 10000;
+    if (seo) total += 5000;
+    if (admin) total += 15000;
 
-    let mouseX = window.innerWidth / 2;
-
-    let mouseY = window.innerHeight / 2;
-
-    let followerX = mouseX;
-
-    let followerY = mouseY;
-
-
-    /*
-        Mouse position
-    */
-
-    window.addEventListener("mousemove", (event) => {
-
-        mouseX = event.clientX;
-
-        mouseY = event.clientY;
-
-
-        gsap.to(cursor, {
-
-            x: mouseX,
-
-            y: mouseY,
-
-            duration: 0.05,
-
-            ease: "none"
-
-        });
-
-    });
-
-
-    /*
-        Smooth follower
-    */
-
-    function animateFollower() {
-
-        followerX +=
-            (mouseX - followerX) * 0.12;
-
-        followerY +=
-            (mouseY - followerY) * 0.12;
-
-
-        gsap.set(follower, {
-
-            x: followerX,
-
-            y: followerY
-
-        });
-
-
-        requestAnimationFrame(animateFollower);
-
-    }
-
-
-    animateFollower();
-
-
-
-    /*
-        Cursor hover effect
-    */
-
-    const hoverElements =
-        document.querySelectorAll(
-            "[data-cursor='view']"
-        );
-
-
-    hoverElements.forEach((element) => {
-
-        element.addEventListener("mouseenter", () => {
-
-            document.body.classList.add(
-                "cursor-view"
-            );
-
-        });
-
-
-        element.addEventListener("mouseleave", () => {
-
-            document.body.classList.remove(
-                "cursor-view"
-            );
-
-        });
-
-    });
-
+    document.getElementById("estimatedPrice").textContent =
+      "₹" + total.toLocaleString("en-IN");
+  });
 }
 
 
+/* GOKAP - 100 DUOTONE COLOR THEMES */
 
-/* =========================================================
-   04 — MOBILE MENU
-========================================================= */
+const duoPalette = [
+  ["Black & Gold", "#111111", "#D4AF37"],
+  ["Navy & Cyan", "#0F172A", "#22D3EE"],
+  ["Purple & Pink", "#6D28D9", "#F472B6"],
+  ["Emerald & Cream", "#065F46", "#FFF7ED"],
+  ["Blue & Orange", "#1D4ED8", "#FB923C"],
+  ["Maroon & Gold", "#7F1D1D", "#FBBF24"],
+  ["Teal & Coral", "#0F766E", "#FB7185"],
+  ["Black & Red", "#09090B", "#EF4444"],
+  ["Lavender & Mint", "#A78BFA", "#A7F3D0"],
+  ["Peach & Rose", "#FDBA74", "#E11D48"],
+  ["Brown & Beige", "#78350F", "#F5E6C8"],
+  ["Midnight & Violet", "#020617", "#8B5CF6"],
+  ["Forest & Lime", "#14532D", "#BEF264"],
+  ["White & Royal Blue", "#F8FAFC", "#2563EB"],
+  ["Slate & Copper", "#334155", "#C08457"],
+  ["Indigo & Yellow", "#312E81", "#FACC15"],
+  ["Charcoal & Aqua", "#1F2937", "#2DD4BF"],
+  ["Burgundy & Blush", "#881337", "#FDA4AF"],
+  ["Ocean & Sand", "#075985", "#FDE68A"],
+  ["Plum & Champagne", "#581C87", "#F5DEB3"],
+  ["Ruby & Pearl", "#BE123C", "#FFF1F2"],
+  ["Coffee & Caramel", "#451A03", "#F59E0B"],
+  ["Olive & Ivory", "#3F6212", "#FFFFF0"],
+  ["Denim & Silver", "#1E40AF", "#CBD5E1"],
+  ["Turquoise & Navy", "#14B8A6", "#172554"],
+  ["Crimson & Cream", "#991B1B", "#FEF3C7"],
+  ["Royal & Gold", "#1D4ED8", "#FACC15"],
+  ["Rose & Charcoal", "#FB7185", "#27272A"],
+  ["Mint & Chocolate", "#A7F3D0", "#713F12"],
+  ["Violet & Lemon", "#7C3AED", "#FEF08A"],
+  ["Sky & White", "#0284C7", "#FFFFFF"],
+  ["Coral & Midnight", "#FB7185", "#0F172A"],
+  ["Amber & Black", "#F59E0B", "#18181B"],
+  ["Sage & Cream", "#84A98C", "#F6F1E9"],
+  ["Cherry & Vanilla", "#B91C1C", "#FFEDD5"],
+  ["Electric Blue & Lime", "#2563EB", "#A3E635"],
+  ["Mauve & Ivory", "#9D4EDD", "#FFFDF5"],
+  ["Terracotta & Sand", "#C2410C", "#FED7AA"],
+  ["Pine & Gold", "#14532D", "#EAB308"],
+  ["Ink & Rose Gold", "#111827", "#B76E79"],
+  ["Aqua & Peach", "#06B6D4", "#FDBA74"],
+  ["Indigo & Mint", "#4338CA", "#6EE7B7"],
+  ["Magenta & Navy", "#DB2777", "#1E3A8A"],
+  ["Rust & Cream", "#9A3412", "#FFFBEB"],
+  ["Cobalt & Silver", "#1D4ED8", "#E2E8F0"],
+  ["Jade & Pearl", "#047857", "#F8FAFC"],
+  ["Grape & Lilac", "#6B21A8", "#DDD6FE"],
+  ["Mustard & Charcoal", "#CA8A04", "#1F2937"],
+  ["Scarlet & Navy", "#DC2626", "#172554"],
+  ["Aubergine & Gold", "#4C1D95", "#D4AF37"],
+  ["Steel & Ice", "#475569", "#BAE6FD"],
+  ["Blush & Cocoa", "#FBCFE8", "#78350F"],
+  ["Azure & Coral", "#0077B6", "#FF6B6B"],
+  ["Emerald & Gold", "#059669", "#FBBF24"],
+  ["Night & Neon", "#030712", "#39FF14"],
+  ["Sand & Olive", "#E7D8B1", "#556B2F"],
+  ["Lilac & Plum", "#C4B5FD", "#701A75"],
+  ["Copper & Midnight", "#B87333", "#0F172A"],
+  ["Pistachio & Pink", "#BEF264", "#F9A8D4"],
+  ["Blueberry & Cream", "#3730A3", "#FFF7ED"],
+  ["Sunset & Purple", "#F97316", "#7E22CE"],
+  ["Ice Blue & Navy", "#BAE6FD", "#1E3A8A"],
+  ["Flamingo & Teal", "#F472B6", "#0F766E"],
+  ["Honey & Espresso", "#FBBF24", "#292524"],
+  ["Amethyst & Silver", "#9333EA", "#D1D5DB"],
+  ["Lime & Graphite", "#84CC16", "#18181B"],
+  ["Berry & Champagne", "#9D174D", "#FDE68A"],
+  ["Seafoam & Slate", "#99F6E4", "#334155"],
+  ["Orange & Graphite", "#EA580C", "#262626"],
+  ["Cyan & Purple", "#06B6D4", "#7C3AED"],
+  ["Redwood & Ivory", "#7F1D1D", "#FFFBEB"],
+  ["Periwinkle & Navy", "#818CF8", "#1E293B"],
+  ["Gold & Cream", "#B45309", "#FFFBEB"],
+  ["Fuchsia & Black", "#C026D3", "#09090B"],
+  ["Moss & Stone", "#365314", "#D6D3D1"],
+  ["Watermelon & Mint", "#F43F5E", "#A7F3D0"],
+  ["Deep Sea & Cyan", "#083344", "#67E8F9"],
+  ["Papaya & Teal", "#FB923C", "#115E59"],
+  ["Wine & Rose", "#701A75", "#FBCFE8"],
+  ["Bronze & Black", "#92400E", "#0A0A0A"],
+  ["Powder Blue & Rose", "#BFDBFE", "#BE123C"],
+  ["Mint & Navy", "#5EEAD4", "#172554"],
+  ["Saffron & Indigo", "#F59E0B", "#3730A3"],
+  ["Ruby & Gold", "#E11D48", "#FACC15"],
+  ["Teal & Ivory", "#0D9488", "#FFFFF0"],
+  ["Lavender & Charcoal", "#C4B5FD", "#27272A"],
+  ["Peach & Burgundy", "#FED7AA", "#881337"],
+  ["Royal Purple & Gold", "#5B21B6", "#EAB308"],
+  ["Arctic & Slate", "#E0F2FE", "#475569"],
+  ["Coral & Cream", "#F97373", "#FFF7ED"],
+  ["Forest & Copper", "#166534", "#C08457"],
+  ["Navy & Rose Gold", "#172554", "#B76E79"],
+  ["Electric Cyan & Black", "#22D3EE", "#020617"],
+  ["Pastel Pink & Sage", "#FBCFE8", "#86A789"],
+  ["Citrus & Navy", "#FDE047", "#1E3A8A"],
+  ["Mango & Berry", "#FBBF24", "#9D174D"],
+  ["Violet & Aqua", "#8B5CF6", "#2DD4BF"],
+  ["Stone & Emerald", "#D6D3D1", "#047857"],
+  ["Midnight & Champagne", "#111827", "#F7E7CE"],
+  ["White & Black", "#FFFFFF", "#111111"]
+];
 
-function initMobileMenu() {
+const duoGrid = document.getElementById("duotoneGrid");
+const duoPreview = document.getElementById("studioPreview");
 
-    const button =
-        document.querySelector(".menu-toggle");
+if (duoGrid && duoPreview) {
+  const getContrast = (hex) => {
+    const value = hex.replace("#", "");
+    const rgb = [0, 2, 4].map(i =>
+      parseInt(value.slice(i, i + 2), 16) / 255
+    );
+    const luminance = rgb.map(v =>
+      v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+    );
+    const light = luminance.reduce(
+      (sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0
+    );
+    return light > 0.45 ? "#111827" : "#FFFFFF";
+  };
 
-    const mobileNavigation =
-        document.querySelector(".mobile-navigation");
+  duoPalette.forEach(([name, primary, secondary]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "duotone-choice";
+    button.title = name;
+    button.style.background =
+      `linear-gradient(135deg, ${primary} 50%, ${secondary} 50%)`;
 
-
-    if (!button || !mobileNavigation) return;
-
-
-    let menuOpen = false;
-
+    const label = document.createElement("span");
+    label.textContent = name;
+    button.appendChild(label);
 
     button.addEventListener("click", () => {
+      document.querySelectorAll(".duotone-choice").forEach(
+        item => item.classList.remove("active")
+      );
+      document.querySelectorAll(".theme-choice").forEach(
+        item => item.classList.remove("active")
+      );
 
-        menuOpen = !menuOpen;
+      button.classList.add("active");
 
+      duoPreview.style.background = primary;
+      duoPreview.style.color = getContrast(primary);
+      duoPreview.style.borderColor = secondary;
 
-        mobileNavigation.classList.toggle(
-            "active",
-            menuOpen
-        );
+      duoPreview.querySelectorAll(
+        "h1, h2, h3, strong"
+      ).forEach(element => {
+        element.style.color = secondary;
+      });
 
-
-        /*
-            Animate hamburger
-        */
-
-        const lines =
-            button.querySelectorAll("span");
-
-
-        if (menuOpen) {
-
-            gsap.to(lines[0], {
-
-                rotation: 45,
-
-                y: 3,
-
-                duration: .3
-
-            });
-
-
-            gsap.to(lines[1], {
-
-                rotation: -45,
-
-                y: -3,
-
-                duration: .3
-
-            });
-
-
-        } else {
-
-            gsap.to(lines[0], {
-
-                rotation: 0,
-
-                y: 0,
-
-                duration: .3
-
-            });
-
-
-            gsap.to(lines[1], {
-
-                rotation: 0,
-
-                y: 0,
-
-                duration: .3
-
-            });
-
-        }
-
+      duoPreview.querySelectorAll(
+        "button, .preview-button, .preview-btn"
+      ).forEach(element => {
+        element.style.background = secondary;
+        element.style.color = getContrast(secondary);
+      });
     });
 
-
-
-    /*
-        Close menu after clicking a link
-    */
-
-    const links =
-        mobileNavigation.querySelectorAll("a");
-
-
-    links.forEach((link) => {
-
-        link.addEventListener("click", () => {
-
-            menuOpen = false;
-
-            mobileNavigation.classList.remove(
-                "active"
-            );
-
-
-            gsap.to(button.querySelectorAll("span")[0], {
-
-                rotation: 0,
-
-                y: 0,
-
-                duration: .3
-
-            });
-
-
-            gsap.to(button.querySelectorAll("span")[1], {
-
-                rotation: 0,
-
-                y: 0,
-
-                duration: .3
-
-            });
-
-        });
-
-    });
-
+    duoGrid.appendChild(button);
+  });
 }
 
 
+document.getElementById("contactForm")?.addEventListener("submit", async function (event) {
+  event.preventDefault();
 
-/* =========================================================
-   05 — HERO INTRO ANIMATION
-========================================================= */
+  const form = event.target;
+  const name = document.getElementById("contactName").value;
+  const email = document.getElementById("contactEmail").value;
+  const message = form.querySelector('[name="message"]')?.value;
 
-function initHeroAnimation() {
+  if (!message) {
+    alert("Please enter your message.");
+    return;
+  }
 
-    if (typeof gsap === "undefined") return;
-
-
-    const timeline = gsap.timeline({
-
-        delay: 2.0
-
+  try {
+    const response = await fetch("/api/contact", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ name, email, message })
     });
 
+    const result = await response.json();
 
-    /*
-        Hero label
-    */
-
-    timeline.from(
-
-        ".hero-label",
-
-        {
-
-            opacity: 0,
-
-            y: 20,
-
-            duration: .7,
-
-            ease: "power3.out"
-
-        }
-
-    );
-
-
-    /*
-        Main title
-    */
-
-    timeline.from(
-
-        ".hero-title",
-
-        {
-
-            opacity: 0,
-
-            y: 80,
-
-            duration: 1.2,
-
-            ease: "power4.out"
-
-        },
-
-        "-=.35"
-
-    );
-
-
-    /*
-        Description
-    */
-
-    timeline.from(
-
-        ".hero-description",
-
-        {
-
-            opacity: 0,
-
-            y: 30,
-
-            duration: .8,
-
-            ease: "power3.out"
-
-        },
-
-        "-=.65"
-
-    );
-
-
-    /*
-        Buttons
-    */
-
-    timeline.from(
-
-        ".hero-actions",
-
-        {
-
-            opacity: 0,
-
-            y: 25,
-
-            duration: .7,
-
-            ease: "power3.out"
-
-        },
-
-        "-=.5"
-
-    );
-
-
-    /*
-        Stats
-    */
-
-    timeline.from(
-
-        ".hero-meta",
-
-        {
-
-            opacity: 0,
-
-            y: 25,
-
-            duration: .7
-
-        },
-
-        "-=.45"
-
-    );
-
-
-    /*
-        Digital object
-    */
-
-    timeline.from(
-
-        ".hero-object",
-
-        {
-
-            opacity: 0,
-
-            scale: .75,
-
-            rotation: -5,
-
-            duration: 1.5,
-
-            ease: "power4.out"
-
-        },
-
-        "-=1"
-
-    );
-
-}
-
-
-
-/* =========================================================
-   06 — HERO MOUSE PARALLAX
-========================================================= */
-
-function initHeroMouseEffect() {
-
-    if (window.innerWidth <= 700) return;
-
-    if (typeof gsap === "undefined") return;
-
-
-    const hero =
-        document.querySelector(".hero");
-
-
-    const object =
-        document.querySelector(".hero-object");
-
-
-    const core =
-        document.querySelector(".digital-core");
-
-
-    const panels =
-        document.querySelectorAll(
-            ".floating-panel"
-        );
-
-
-    if (!hero || !object) return;
-
-
-    hero.addEventListener("mousemove", (event) => {
-
-        const rect =
-            hero.getBoundingClientRect();
-
-
-        const x =
-            (event.clientX - rect.left) /
-            rect.width -
-            0.5;
-
-
-        const y =
-            (event.clientY - rect.top) /
-            rect.height -
-            0.5;
-
-
-        /*
-            Main object
-        */
-
-        gsap.to(object, {
-
-            x: x * 25,
-
-            y: y * 25,
-
-            duration: 1,
-
-            ease: "power3.out"
-
-        });
-
-
-        /*
-            Core
-        */
-
-        if (core) {
-
-            gsap.to(core, {
-
-                x: x * 40,
-
-                y: y * 40,
-
-                duration: 1.2,
-
-                ease: "power3.out"
-
-            });
-
-        }
-
-
-        /*
-            Floating panels
-        */
-
-        panels.forEach((panel, index) => {
-
-            const strength =
-                15 + index * 7;
-
-
-            gsap.to(panel, {
-
-                x: x * strength,
-
-                y: y * strength,
-
-                duration: 1,
-
-                ease: "power3.out"
-
-            });
-
-        });
-
-    });
-
-
-    /*
-        Return to normal
-    */
-
-    hero.addEventListener("mouseleave", () => {
-
-        gsap.to(object, {
-
-            x: 0,
-
-            y: 0,
-
-            duration: 1.5,
-
-            ease: "power3.out"
-
-        });
-
-
-        panels.forEach((panel) => {
-
-            gsap.to(panel, {
-
-                x: 0,
-
-                y: 0,
-
-                duration: 1.5,
-
-                ease: "power3.out"
-
-            });
-
-        });
-
-    });
-
-}
-
-
-
-/* =========================================================
-   07 — SCROLL ANIMATIONS
-========================================================= */
-
-function initScrollAnimations() {
-
-    if (typeof gsap === "undefined") return;
-
-    if (typeof ScrollTrigger === "undefined") return;
-
-
-    gsap.registerPlugin(ScrollTrigger);
-
-
-    /*
-        Statement
-    */
-
-    gsap.from(".statement h2", {
-
-        scrollTrigger: {
-
-            trigger: ".statement",
-
-            start: "top 75%",
-
-        },
-
-        opacity: 0,
-
-        y: 80,
-
-        duration: 1.2,
-
-        ease: "power4.out"
-
-    });
-
-
-    /*
-        Section headings
-    */
-
-    gsap.utils.toArray(
-        ".section-heading"
-    ).forEach((heading) => {
-
-        gsap.from(heading, {
-
-            scrollTrigger: {
-
-                trigger: heading,
-
-                start: "top 80%"
-
-            },
-
-            opacity: 0,
-
-            y: 50,
-
-            duration: 1,
-
-            ease: "power3.out"
-
-        });
-
-    });
-
-
-
-    /*
-        Projects
-    */
-
-    gsap.utils.toArray(
-        ".project"
-    ).forEach((project) => {
-
-        const visual =
-            project.querySelector(
-                ".project-visual"
-            );
-
-
-        gsap.from(visual, {
-
-            scrollTrigger: {
-
-                trigger: project,
-
-                start: "top 75%"
-
-            },
-
-            opacity: 0,
-
-            y: 70,
-
-            scale: .96,
-
-            duration: 1.2,
-
-            ease: "power4.out"
-
-        });
-
-
-        gsap.from(
-            project.querySelector(".project-info"),
-            {
-
-                scrollTrigger: {
-
-                    trigger: project,
-
-                    start: "top 65%"
-
-                },
-
-                opacity: 0,
-
-                y: 30,
-
-                duration: .8,
-
-                delay: .15,
-
-                ease: "power3.out"
-
-            }
-        );
-
-    });
-
-
-
-    /*
-        Services
-    */
-
-    gsap.utils.toArray(
-        ".service-item"
-    ).forEach((service, index) => {
-
-        gsap.from(service, {
-
-            scrollTrigger: {
-
-                trigger: service,
-
-                start: "top 85%"
-
-            },
-
-            opacity: 0,
-
-            x: -50,
-
-            duration: .8,
-
-            delay: index * .05,
-
-            ease: "power3.out"
-
-        });
-
-    });
-
-
-
-    /*
-        About values
-    */
-
-    gsap.utils.toArray(
-        ".about-values > div"
-    ).forEach((value, index) => {
-
-        gsap.from(value, {
-
-            scrollTrigger: {
-
-                trigger: ".about-values",
-
-                start: "top 80%"
-
-            },
-
-            opacity: 0,
-
-            y: 40,
-
-            duration: .8,
-
-            delay: index * .12,
-
-            ease: "power3.out"
-
-        });
-
-    });
-
-
-
-    /*
-        Contact section
-    */
-
-    gsap.from(
-        ".contact-container > *",
-        {
-
-            scrollTrigger: {
-
-                trigger: ".contact-section",
-
-                start: "top 70%"
-
-            },
-
-            opacity: 0,
-
-            y: 50,
-
-            duration: 1,
-
-            stagger: .12,
-
-            ease: "power3.out"
-
-        }
-    );
-
-}
-
-
-
-/* =========================================================
-   08 — PROJECT HOVER
-========================================================= */
-
-function initProjectHover() {
-
-    if (window.innerWidth <= 700) return;
-
-    if (typeof gsap === "undefined") return;
-
-
-    const projects =
-        document.querySelectorAll(
-            ".project"
-        );
-
-
-    projects.forEach((project) => {
-
-        const visual =
-            project.querySelector(
-                ".project-visual"
-            );
-
-
-        if (!visual) return;
-
-
-        project.addEventListener(
-            "mouseenter",
-            () => {
-
-                gsap.to(visual, {
-
-                    scale: 1.015,
-
-                    duration: .8,
-
-                    ease: "power3.out"
-
-                });
-
-            }
-        );
-
-
-        project.addEventListener(
-            "mouseleave",
-            () => {
-
-                gsap.to(visual, {
-
-                    scale: 1,
-
-                    duration: .8,
-
-                    ease: "power3.out"
-
-                });
-
-            }
-        );
-
-
-
-        /*
-            Image follows mouse slightly
-        */
-
-        project.addEventListener(
-            "mousemove",
-            (event) => {
-
-                const rect =
-                    visual.getBoundingClientRect();
-
-
-                const x =
-                    (event.clientX - rect.left) /
-                    rect.width -
-                    .5;
-
-
-                const y =
-                    (event.clientY - rect.top) /
-                    rect.height -
-                    .5;
-
-
-                gsap.to(visual, {
-
-                    rotateY: x * 2,
-
-                    rotateX: y * -2,
-
-                    duration: .6,
-
-                    ease: "power2.out"
-
-                });
-
-            }
-        );
-
-
-        project.addEventListener(
-            "mouseleave",
-            () => {
-
-                gsap.to(visual, {
-
-                    rotateY: 0,
-
-                    rotateX: 0,
-
-                    duration: .8,
-
-                    ease: "power3.out"
-
-                });
-
-            }
-        );
-
-    });
-
-}
-
-
-
-/* =========================================================
-   09 — SERVICE HOVER
-========================================================= */
-
-function initServiceHover() {
-
-    if (window.innerWidth <= 700) return;
-
-
-    const services =
-        document.querySelectorAll(
-            ".service-item"
-        );
-
-
-    services.forEach((service) => {
-
-        service.addEventListener(
-            "mouseenter",
-            () => {
-
-                services.forEach((item) => {
-
-                    if (item !== service) {
-
-                        item.style.opacity = "0.35";
-
-                    }
-
-                });
-
-            }
-        );
-
-
-        service.addEventListener(
-            "mouseleave",
-            () => {
-
-                services.forEach((item) => {
-
-                    item.style.opacity = "1";
-
-                });
-
-            }
-        );
-
-    });
-
-}
-
-
-
-/* =========================================================
-   10 — TECHNOLOGY ANIMATION
-========================================================= */
-
-function initTechnologyAnimation() {
-
-    if (typeof gsap === "undefined") return;
-
-
-    const nodes =
-        document.querySelectorAll(
-            ".tech-node"
-        );
-
-
-    nodes.forEach((node, index) => {
-
-        gsap.to(node, {
-
-            y: index % 2 === 0 ? -12 : 12,
-
-            duration:
-                2.5 + index * .25,
-
-            repeat: -1,
-
-            yoyo: true,
-
-            ease: "sine.inOut",
-
-            delay: index * .15
-
-        });
-
-    });
-
-
-    /*
-        Core pulse
-    */
-
-    const core =
-        document.querySelector(".tech-core");
-
-
-    if (core) {
-
-        gsap.to(core, {
-
-            boxShadow:
-                "0 0 100px rgba(117,92,255,.7)",
-
-            duration: 2,
-
-            repeat: -1,
-
-            yoyo: true,
-
-            ease: "sine.inOut"
-
-        });
-
+    if (!response.ok) {
+      throw new Error(result.error);
     }
 
-}
-
-
-
-/* =========================================================
-   11 — SMOOTH ANCHOR LINKS
-========================================================= */
-
-function initSmoothLinks() {
-
-    const links =
-        document.querySelectorAll(
-            'a[href^="#"]'
-        );
-
-
-    links.forEach((link) => {
-
-        link.addEventListener(
-            "click",
-            (event) => {
-
-                const targetId =
-                    link.getAttribute("href");
-
-
-                if (
-                    !targetId ||
-                    targetId === "#"
-                ) {
-
-                    return;
-
-                }
-
-
-                const target =
-                    document.querySelector(
-                        targetId
-                    );
-
-
-                if (!target) return;
-
-
-                event.preventDefault();
-
-
-                target.scrollIntoView({
-
-                    behavior: "smooth",
-
-                    block: "start"
-
-                });
-
-            }
-        );
-
-    });
-
-}
-
-
-
-/* =========================================================
-   12 — MAGNETIC BUTTON EFFECT
-========================================================= */
-
-if (
-    window.innerWidth > 700 &&
-    typeof gsap !== "undefined"
-) {
-
-    const buttons =
-        document.querySelectorAll(
-            ".primary-button, .contact-button, .header-contact"
-        );
-
-
-    buttons.forEach((button) => {
-
-        button.addEventListener(
-            "mousemove",
-            (event) => {
-
-                const rect =
-                    button.getBoundingClientRect();
-
-
-                const x =
-                    event.clientX -
-                    rect.left -
-                    rect.width / 2;
-
-
-                const y =
-                    event.clientY -
-                    rect.top -
-                    rect.height / 2;
-
-
-                gsap.to(button, {
-
-                    x: x * .15,
-
-                    y: y * .15,
-
-                    duration: .4,
-
-                    ease: "power3.out"
-
-                });
-
-            }
-        );
-
-
-        button.addEventListener(
-            "mouseleave",
-            () => {
-
-                gsap.to(button, {
-
-                    x: 0,
-
-                    y: 0,
-
-                    duration: .6,
-
-                    ease: "elastic.out(1,.4)"
-
-                });
-
-            }
-        );
-
-    });
-
-}
-
-
-
-/* =========================================================
-   13 — CONSOLE BRAND MESSAGE
-========================================================= */
-
-console.log(
-    "%c GOKAP TECHNOLOGIES ",
-    "background:#755cff;color:white;font-size:16px;font-weight:bold;padding:8px 14px;border-radius:6px;"
-);
-
-console.log(
-    "Digital products engineered for growth."
-);
+    alert("Enquiry sent successfully!");
+    form.reset();
+  } catch (error) {
+    alert("Unable to send enquiry. Please try again.");
+    console.error(error);
+  }
+});
